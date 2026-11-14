@@ -12,13 +12,13 @@ const SYSTEM_PROMPT = [
   "precies 2 of 3 zinnen, samen hooguit 50 woorden.",
   "Feitelijke, zakelijke toon. Geen opsommingen, geen aanhalingstekens rond",
   "het hele antwoord, en niet beginnen met 'Dit artikel' of 'In dit stuk'.",
-  "Je antwoordt met uitsluitend het blogbericht zelf",
+  "Je antwoordt met uitsluitend het blogbericht zelf.",
 ].join(" ");
 
 export async function summarize(ai: Ai, title: string, description: string): Promise<string> {
   const user = [
     "Titel: " + title,
-    "Beschrijving uit het bronartikkel: " + (description || "(geen beschrijving beschikbaar)"),
+    "Beschrijving uit het bronartikel: " + (description || "(geen beschrijving beschikbaar)"),
   ].join("\n\n");
 
   let lastError: unknown = null;

@@ -186,10 +186,10 @@ export function renderRss(posts: Post[]): string {
     "<channel>",
     "<title>auto.bbss.to — AI-nieuws in het kort</title>",
     "<link>https://auto.bbss.to/</link>",
-    "<description>AI-niews, automatisch verzameld en geschreven als heel korte Nederlandse blogs.</description>",
+    "<description>AI-nieuws, automatisch verzameld en geschreven als heel korte Nederlandse blogs.</description>",
     "<language>nl-NL</language>",
     items,
     "</channel>",
-    "</ss>",
+    "</rss>",
   ].join("\n");
 }

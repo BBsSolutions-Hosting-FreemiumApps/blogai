@@ -48,9 +48,9 @@ blogs verschijnen (de cron draait om het hele uur).
 ## Beheer
 
 - **Bronnen aanpassen:** bewerken in `src/feeds.ts` (naam + feed-URL; optioneel
-  `keywords` om een algemendef feed op AI te filteren). Push naar `main` = live.
-- **Toon of toon:** elke samenvatting is 2–3 zinnen; de prompt staat in
-  `src/summarize.ts`. Model: ``@cf/meta/llama-3.3-70b-instruct-fp8-fast` met
+  `keywords` om een algemene feed op AI te filteren). Push naar `main` = live.
+- **Toon:** elke samenvatting is 2–3 zinnen; de prompt staat in
+  `src/summarize.ts`. Model: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` met
   fallback naar `@cf/meta/llama-3.1-8b-instruct`.
 - **Bewaartijd:** berichten ouder dan 90 dagen worden automatisch verwijderd.
 - **Prijzen:** alles draait binnen de gratis tiers van Workers, D1 en
