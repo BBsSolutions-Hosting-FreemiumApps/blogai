@@ -13,13 +13,20 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "ben-portfolio"
+			"database_name": "ben-portfolio",
+			"database_id": "769b7b3d-f058-4d42-a67e-b076db6629fd"
 		}
 	],
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
 			"bucket_name": "ben-portfolio-media"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "980ae04824e74f48b1b603fb26fa9e1f"
 		}
 	],
 	// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
