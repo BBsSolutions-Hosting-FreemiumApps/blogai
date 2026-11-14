@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "auto-nieuws",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  // Geen custom domain meer: de hoofdsite auto.bbss.to wordt geserveerd door
+  // de EmDash-Worker in de root van deze repo. Deze Worker is de achtergrond-
+  // motor en is bereikbaar op auto-nieuws.<account>.workers.dev.
+  "vars": {
+    "EMDASH_BASE_URL": "https://auto.bbss.to",
+    "EMDASH_COLLECTION": "ai_nieuws"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "auto-nieuws",
+      "database_id": "cd4efe39-dfd0-4dbf-b777-9041d65c17c9"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}

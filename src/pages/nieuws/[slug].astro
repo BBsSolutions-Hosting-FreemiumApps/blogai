@@ -1,0 +1,117 @@
+---
+import { decodeSlug, getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry: post, cacheHint } = await getEmDashEntry("ai_nieuws", slug);
+if (!post) return Astro.rewrite("/404");
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+function formatDate(iso: string | null | undefined): string {
+	if (!iso) return "";
+	return new Intl.DateTimeFormat("nl-NL", {
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+		timeZone: "Europe/Amsterdam",
+	}).format(new Date(iso));
+}
+---
+
+<Base
+	title={post.data.title}
+	description={`AI-nieuws van ${post.data.bron ?? "internationale bronnen"}.`}
+>
+	<article class="bericht">
+		<div class="bericht__frame">
+			<a class="bericht__terug" href="/nieuws">&larr; Alle AI-nieuws</a>
+
+			<div class="bericht__meta">
+				{post.data.bron && <span class="bericht__pill">{post.data.bron}</span>}
+				<time datetime={post.data.published_at ?? undefined}>
+					{formatDate(post.data.published_at)}
+				</time>
+			</div>
+
+			<h1>{post.data.title}</h1>
+
+			{
+				post.data.samenvatting && (
+					<div class="bericht__tekst">
+						<PortableText value={post.data.samenvatting} />
+					</div>
+				)
+			}
+
+			{
+				post.data.bron_url && (
+					<a
+						class="bericht__bron"
+						href={post.data.bron_url}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Lees het volledige artikel op {post.data.bron ?? "de bron"} &rarr;
+					</a>
+				)
+			}
+		</div>
+	</article>
+</Base>
+
+<style>
+	.bericht {
+		padding: 4rem 1.25rem 5rem;
+	}
+	.bericht__frame {
+		max-width: 44rem;
+		margin: 0 auto;
+	}
+	.bericht__terug {
+		display: inline-block;
+		font-size: 0.85rem;
+		color: var(--muted, #5d6673);
+		text-decoration: none;
+		margin-bottom: 1.5rem;
+	}
+	.bericht__terug:hover {
+		color: var(--accent, #4f46e5);
+	}
+	.bericht__meta {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		flex-wrap: wrap;
+		font-size: 0.8rem;
+		color: var(--muted, #5d6673);
+	}
+	.bericht__pill {
+		background: rgba(79, 70, 229, 0.09);
+		color: var(--accent, #4f46e5);
+		font-weight: 600;
+		padding: 0.15rem 0.65rem;
+		border-radius: 999px;
+	}
+	.bericht h1 {
+		font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+		line-height: 1.25;
+		margin: 1rem 0 1.25rem;
+	}
+	.bericht__tekst {
+		font-size: 1.02rem;
+		line-height: 1.75;
+		max-width: 62ch;
+	}
+	.bericht__bron {
+		display: inline-block;
+		margin-top: 1.75rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--accent, #4f46e5);
+		text-decoration: none;
+	}
+</style>
