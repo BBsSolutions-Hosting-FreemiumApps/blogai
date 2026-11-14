@@ -8,21 +8,35 @@ genest een **automatische AI-nieuwssectie** die zichzelf bijhoudt.
 ## Wat staat waar
 
 ```
-/                     EmDash-site (Astro + Workers): het portfolio
+/                     EmDash-site (Astro + Worker "blogai"): het portfolio
   src/pages/nieuws/   AI-nieuws: overzicht + detailpagina's
   seed/seed.json     Schema + contenttypes (pages, ai_nieuws) + menu's
-  wrangler.jsonc      Worker "ben-portfolio", custom domain auto.bbss.to,
-                      D1 "ben-portfolio" + R2 "ben-portfolio-media"
-/news-worker/         Achtergrond-Worker "auto-nieuws" (de AI-redactie)
+  wrangler.jsonc      Custom domain auto.bbss.to, D1 ben-portfolio,
+                      R2 ben-portfolio-media, onderhoudscron
+/news-worker/         De nieuws-motor — EIGEN Workers-project (zie hieronder)
   src/feeds.ts        RSS-bronnen
   src/summarize.ts    Workers AI schrijft 2–3 zinnen per bericht
   src/emdash.ts       Publiceert in EmDash via de REST API
   wrangler.jsonc      Cron elk uur, D1 auto-nieuws, workers.dev-route
 ```
 
-Beide Workers deployen samen: `npm run deploy` (of de Workers Builds
-deploy-opdracht) bouwt de Astro-site, deployt de hoofdsite én de
-nieuws-motor. Elke push naar `main` = automatisch live.
+## Belangrijk: twee Workers Builds-projecten
+
+Een Workers Builds-project deployt op **één** Worker (genoemd naar het
+project; het build-token staat alleen die ene toe). Daarom draaien de
+site en de nieuws-motor als **twee projecten op dezezelfde repo**:
+
+1. **Project `blogai`** (hoofdproject, root directory `/`):
+   Build command `npm run build`, Deploy command `npm run deploy`.
+   Deployt de EmDash-site op Worker `blogai` = **auto.bbss.to**.
+2. **Project `blogai-nieuws`** (Root directory `news-worker`):
+   Deploy command `npx wrangler deploy` (standaard).
+   Deployt de nieuws-motor op Worker `blogai-nieuws` met cron elk uur.
+
+Wijzigingen aan de root (site) triggeren alleen project 1; wijzigingen in
+`news-worker/` triggeren alleen project 2 (pas op: Workers Builds ziet
+een push naar main als trigger voor beide — een site-build raakt de
+nieuws-Worker niet en omgekeerd).
 
 ## Hoe de nieuwsstroom werkt
 
@@ -32,38 +46,35 @@ nieuws-motor. Elke push naar `main` = automatisch live.
    `ai_nieuws` en verschijnt op **auto.bbss.to/nieuws**.
 4. In de EmDash-admin (Settings → API tokens) maak je een token met de
    scopes **content:create** en **content:publish**; die zet je als
-   secret `EMDASH_TOKEN` op de Worker `auto-nieuws`. Zonder token wordt
+   secret `EMDASH_TOKEN` op de Worker `blogai-nieuws`. Zonder token wordt
    er niets gepubliceerd; samenvatten blijft gewoon werken.
 
 ## Eenmalige installatie (browser)
 
-1. **Workers Builds verbinden**: Cloudflare-dashboard → Workers & Pages →
-   Create → Workers → **Import repository** → repo `blogai`, branch `main`.
-2. **Build-instellingen**:
-   - Build command: `npm run build`
-   - Deploy command: `npm run deploy`
-   (Install laat je op de door Cloudflare aanbevolen standaard staan —
-   de repo gebruikt pnpm.)
-3. **Deploy** — de eerste deploy maakt de Workers, de D1-database
-   `ben-portfolio` en de R2-bucket `ben-portfolio-media` automatisch aan,
-   plus het custom domain **auto.bbss.to** (zone `bbss.to` moet in
-   hetzelfde account staan).
-4. **Setup-wizard**: open `https://auto.bbss.to/_emdash/admin` en rond de
-   wizard af (beheerdersaccount met passkey; de seed met het portfolio-
-   schema en de ai_nieuws-collectie wordt automatisch toegepast).
-5. **API-token maken** (EmDash-admin → Settings → API tokens) en als
-   secret `EMDASH_TOKEN` zetten op de Worker `auto-nieuws`
-   (Workers & Pages → auto-nieuws → Settings → Variables and Secrets).
-   Optioneel: `ADMIN_TOKEN` voor handmatige runs
-   (`POST https://auto-nieuws.<account>.workers.dev/admin/run`).
+1. **Project blogai**: Workers & Pages → Create → Workers → Import
+   repository → repo `blogai`, branch `main`, root `/`;
+   Build command `npm run build`, Deploy command `npm run deploy` → Deploy.
+   De eerste deploy maakte D1 `ben-portfolio` + R2 `ben-portfolio-media`
+   automatisch aan, plus custom domain **auto.bbss.to**.
+2. **Setup-wizard**: open `https://auto.bbss.to/_emdash/admin` en rond de
+   wizard af (beheerdersaccount met passkey; de seed met portfolio-schema
+   en de ai_nieuws-collectie wordt automatisch toegepast).
+3. **Project blogai-nieuws**: Workers & Pages → Create → Workers → Import
+   repository → repo `blogai`, **Root directory `news-worker`**,
+   Deploy command `npx wrangler deploy` → Deploy. De nieuws-motor draait
+   daarna op `blogai-nieuws.<account>.workers.dev` met cron elk uur.
+4. **API-token** (EmDash-admin → Settings → API tokens, scopes
+   content:create + content:publish) als secret `EMDASH_TOKEN` zetten op
+   Worker `blogai-nieuws` (Workers & Pages → blogai-nieuws → Settings →
+   Variables and Secrets). Optioneel: `ADMIN_TOKEN` voor handmatige runs
+   (`POST https://blogai-nieuws.<account>.workers.dev/admin/run`).
 
 ## Content beheren
 
 - **Portfolio-pagina's**: in de EmDash-admin via de visuele editor
   (modulaire blokken: hero, features, pricing, FAQ, contact...).
 - **AI-nieuws**: komt vanzelf binnen; alles is in de admin aan te passen,
-  te onpublishen of te verwijderen. De nieuws-motor vult aan, de redactie
-  (mens of AI-agent) blijft de baas.
+  te onpublishen of te verwijderen.
 - **Bronnen/prompt**: `news-worker/src/feeds.ts` en `news-worker/src/summarize.ts`.
 
 ## Lokaal ontwikkelen

@@ -10,8 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy && wrangler deploy -c news-worker/wrangler.jsonc",
-    "deploy:site": "astro build && wrangler deploy",
+    "deploy": "astro build && wrangler deploy",
     "deploy:news": "wrangler deploy -c news-worker/wrangler.jsonc",
     "typecheck": "astro check"
   },
