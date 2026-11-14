@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "auto-nieuws",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  "routes": [
+    {
+      "pattern": "auto.bbss.to",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "auto-nieuws",
+      "database_id": "cd4efe39-dfd0-4dbf-b777-9041d65c17c9"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}
