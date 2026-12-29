@@ -7,6 +7,9 @@ genest een **automatische AI-nieuwssectie** die zichzelf bijhoudt.
 
 ## Wat staat waar
 
+![Preview](preview.png)
+
+
 ```
 /                     EmDash-site (Astro + Worker "blogai"): het portfolio
   src/pages/nieuws/   AI-nieuws: overzicht + detailpagina's
